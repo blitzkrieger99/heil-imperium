@@ -51,6 +51,7 @@ dependencies = [
  "anyhow",
  "icore",
  "tracing",
+ "tracing-appender",
  "tracing-subscriber",
 ]
 
