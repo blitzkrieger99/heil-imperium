@@ -15,4 +15,5 @@ license = "MPL-2.0"
 tracing = "0.1.45"
 thiserror = "2.0.21"
 anyhow = "1.0.105"
-tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
+tracing-subscriber = { version = "0.3.24", features = ["env-filter", "time"] }
+tracing-appender = "0.2.6"
