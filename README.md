@@ -1,0 +1,2 @@
+# Heil Imperium Game
+This is a project written in the Rust language that will contain the source code for the game `Heil, Imperium!`, ranging from standard assets and game logic code to the game engine.
