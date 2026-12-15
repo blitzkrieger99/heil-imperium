@@ -51,7 +51,6 @@ dependencies = [
  "anyhow",
  "icore",
  "tracing",
- "tracing-appender",
  "tracing-subscriber",
 ]
 
@@ -348,7 +347,6 @@ dependencies = [
  "sharded-slab",
  "smallvec",
  "thread_local",
- "time",
  "tracing",
  "tracing-core",
  "tracing-log",
