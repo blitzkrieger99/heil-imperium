@@ -7,3 +7,6 @@ license.workspace = true
 
 [dependencies]
 icore = { path = "../icore" }
+
+tracing-subscriber = "0.3.24"
+anyhow = "1.0.105"
