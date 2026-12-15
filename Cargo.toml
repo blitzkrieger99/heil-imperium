@@ -3,7 +3,7 @@ resolver = "3"
 members = [
     "crates/iclient",
     "crates/icore",
-    "crates/iengine"
+    "crates/iserver"
 ]
 
 [workspace.package]

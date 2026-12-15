@@ -5,11 +5,17 @@ version = 4
 [[package]]
 name = "iclient"
 version = "0.1.0"
+dependencies = [
+ "icore",
+]
 
 [[package]]
 name = "icore"
 version = "0.1.0"
 
 [[package]]
-name = "iengine"
+name = "iserver"
 version = "0.1.0"
+dependencies = [
+ "icore",
+]
