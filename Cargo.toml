@@ -12,6 +12,10 @@ edition = "2024"
 license = "MPL-2.0"
 
 [workspace.dependencies]
+# Math
+glam = "0.34.3"
+
+# Logging
 tracing = "0.1.45"
 thiserror = "2.0.21"
 anyhow = "1.0.105"

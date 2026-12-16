@@ -6,5 +6,9 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
+# Math
+glam.workspace = true
+
+# Logging
 thiserror.workspace = true
 tracing.workspace = true

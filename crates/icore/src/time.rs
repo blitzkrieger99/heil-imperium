@@ -1,20 +1,26 @@
+use std::time::Duration;
+
 #[derive(Debug, Default)]
 pub struct Time {
-    delta: f32,
-    elapsed: f64,
+    delta: Duration,
+    elapsed: Duration,
 }
 
 impl Time {
-    pub fn delta(&self) -> f32 {
+    pub fn delta(&self) -> Duration {
         self.delta
     }
 
-    pub fn elapsed(&self) -> f64 {
+    pub fn elapsed(&self) -> Duration {
         self.elapsed
     }
 
-    pub fn update(&mut self, delta: f32) {
+    pub fn update(&mut self, delta: Duration) {
         self.delta = delta;
-        self.elapsed += delta as f64;
+        self.elapsed += delta;
+    }
+
+    pub fn delta_secs(&self) -> f32 {
+        self.delta.as_secs_f32()
     }
 }
