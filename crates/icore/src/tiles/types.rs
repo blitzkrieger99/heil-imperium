@@ -2,7 +2,7 @@
 pub struct TileId(u16);
 
 impl TileId {
-    pub const fn new(id: u16) -> Self {
+    pub(crate) const fn new(id: u16) -> Self {
         Self(id)
     }
 
@@ -37,7 +37,7 @@ impl TileName {
     }
 
     /// Returns the string slice of the `TileName`.
-    pub fn get(&self) -> &str {
+    pub fn as_str(&self) -> &str {
         &self.0
     }
 }

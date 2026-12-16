@@ -9,6 +9,8 @@ license.workspace = true
 # Math
 glam.workspace = true
 
-# Logging
+# Errors
 thiserror.workspace = true
+
+# Logging
 tracing.workspace = true

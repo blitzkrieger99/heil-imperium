@@ -10,12 +10,28 @@ pub struct TileRegistry {
 
 impl TileRegistry {
     pub fn register(&mut self, definition: TileDefinition) -> Result<TileId, TileError> {
-        if self.by_name.contains_key(definition.name()) {
+        if let Some(existing) = self.by_name.get(definition.name()) {
+            tracing::warn!(
+                name = %definition.name(),
+                existing_id = existing.get(),
+                "attempted to register duplicate tile"
+            );
             return Err(TileError::Duplicate(definition.name().clone()));
         }
-        let id = TileId::new(u16::try_from(self.definitions.len()).map_err(|_| TileError::Full)?);
-        self.by_name.insert(definition.name().clone(), id);
+
+        let id = TileId::new(
+            u16::try_from(self.definitions.len())
+                .inspect_err(|_| tracing::error!(
+                    attempted_name = %definition.name(),
+                    "tile registry capacity exceeded"
+                ))
+                .map_err(|_| TileError::Full)?,
+        );
+
+        let name = definition.name().clone();
+        self.by_name.insert(name.clone(), id);
         self.definitions.push(definition);
+        tracing::debug!(name = %name, tile_id = id.get(), "tile registered");
         Ok(id)
     }
 
