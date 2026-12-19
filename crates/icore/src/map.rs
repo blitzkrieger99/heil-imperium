@@ -40,3 +40,36 @@ impl Map {
             .is_none_or(|d| d.solid())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use crate::tiles::{TileDefinition, TileError, TileName};
+
+    use super::*;
+
+    fn floor() -> TileDefinition {
+        TileDefinition::new(TileName::new("floor"), false)
+    }
+
+    #[test]
+    fn outside_is_solid() {
+        let mut registry = TileRegistry::default();
+        let id = registry.register(floor()).unwrap();
+        let map = Map::new(2, 2, id);
+
+        assert!(!map.is_solid(IVec2::new(1, 1), &registry));
+        assert!(map.is_solid(IVec2::new(-1, 0), &registry));
+        assert!(map.is_solid(IVec2::new(2, 0), &registry));
+    }
+
+    #[test]
+    fn duplicate_is_rejected() {
+        let mut registry = TileRegistry::default();
+        registry.register(floor()).unwrap();
+
+        assert!(matches!(
+            registry.register(floor()),
+            Err(TileError::Duplicate(_))
+        ));
+    }
+}
