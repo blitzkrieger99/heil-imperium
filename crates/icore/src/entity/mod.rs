@@ -14,5 +14,5 @@ pub struct Entity {
     pub id: EntityId,
     pub position: Vec2, // center, in tiles
     pub velocity: Vec2, // tiles per second
-    pub size: Vec2, // in tiles
+    pub size: Vec2,     // in tiles
 }

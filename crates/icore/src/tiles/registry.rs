@@ -21,10 +21,12 @@ impl TileRegistry {
 
         let id = TileId::new(
             u16::try_from(self.definitions.len())
-                .inspect_err(|_| tracing::error!(
-                    attempted_name = %definition.name(),
-                    "tile registry capacity exceeded"
-                ))
+                .inspect_err(|_| {
+                    tracing::error!(
+                        attempted_name = %definition.name(),
+                        "tile registry capacity exceeded"
+                    )
+                })
                 .map_err(|_| TileError::Full)?,
         );
 
