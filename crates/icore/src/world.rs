@@ -2,7 +2,7 @@ use std::{collections::BTreeMap, time::Duration};
 
 use glam::Vec2;
 
-use crate::{Entity, EntityId, Map, TileRegistry};
+use crate::{Entity, EntityId, Map, Rect, TileRegistry};
 
 pub struct World {
     map: Map,
@@ -44,17 +44,65 @@ impl World {
 
     pub fn step(&mut self, dt: Duration) {
         let dt = dt.as_secs_f32();
+        let max_step = 0.25;
+
         for entity in self.entities.values_mut() {
-            entity.position += entity.velocity * dt;
+            let distance = (entity.velocity * dt).abs();
+            let steps = (distance.x.max(distance.y) / max_step).ceil().max(1.0) as u32;
+            let step_dt = dt / steps as f32;
+
+            for _ in 0..steps {
+                let x_position = Vec2::new(
+                    entity.position.x + entity.velocity.x * step_dt,
+                    entity.position.y,
+                );
+                let x_rect = Rect::new(x_position, entity.size);
+                if !Self::rect_collides_solid_tiles(&self.map, &self.tiles, x_rect) {
+                    entity.position.x = x_position.x;
+                } else {
+                    entity.velocity.x = 0.0;
+                }
+
+                let y_position = Vec2::new(
+                    entity.position.x,
+                    entity.position.y + entity.velocity.y * step_dt,
+                );
+                let y_rect = Rect::new(y_position, entity.size);
+                if !Self::rect_collides_solid_tiles(&self.map, &self.tiles, y_rect) {
+                    entity.position.y = y_position.y;
+                } else {
+                    entity.velocity.y = 0.0;
+                }
+            }
         }
     }
 
-    pub fn map(self) -> Map {
-        self.map
+    fn rect_collides_solid_tiles(map: &Map, tiles: &TileRegistry, rect: Rect) -> bool {
+        let min = rect.min();
+        let max = rect.max();
+
+        let min_x = min.x.floor() as i32;
+        let max_x = (max.x.ceil() as i32).saturating_sub(1);
+        let min_y = min.y.floor() as i32;
+        let max_y = (max.y.ceil() as i32).saturating_sub(1);
+
+        for y in min_y..=max_y {
+            for x in min_x..=max_x {
+                if map.is_solid(glam::IVec2::new(x, y), tiles) {
+                    return true;
+                }
+            }
+        }
+
+        false
     }
 
-    pub fn tiles(self) -> TileRegistry {
-        self.tiles
+    pub fn map(&self) -> &Map {
+        &self.map
+    }
+
+    pub fn tiles(&self) -> &TileRegistry {
+        &self.tiles
     }
 
     pub fn entities(&self) -> impl Iterator<Item = &Entity> {
@@ -77,7 +125,7 @@ mod tests {
         let tile_id = tiles
             .register(TileDefinition::new(TileName::new("floor"), false))
             .unwrap();
-        let map = Map::new(2, 2, tile_id);
+        let map = Map::new(10, 10, tile_id);
         (World::new(map, tiles), tile_id)
     }
 
@@ -159,5 +207,72 @@ mod tests {
         let (world, tile_id) = fixture();
         let tiles = world.tiles();
         assert_eq!(tiles.get(tile_id).unwrap().name().as_str(), "floor");
+    }
+
+    #[test]
+    fn step_stops_entity_before_solid_x_tile() {
+        let mut tiles = TileRegistry::default();
+        let floor = tiles
+            .register(TileDefinition::new(TileName::new("floor"), false))
+            .unwrap();
+        let wall = tiles
+            .register(TileDefinition::new(TileName::new("wall"), true))
+            .unwrap();
+        let mut map = Map::new(6, 4, floor);
+        map.set(IVec2::new(3, 1), wall);
+        let mut world = World::new(map, tiles);
+        let id = world.spawn(Vec2::new(1.0, 1.5), Vec2::ONE);
+        world.entities.get_mut(&id).unwrap().velocity.x = 4.0;
+
+        world.step(Duration::from_secs(1));
+
+        let entity = world.entity(id).unwrap();
+        assert_eq!(entity.position.x, 2.5);
+        assert_eq!(entity.velocity.x, 0.0);
+    }
+
+    #[test]
+    fn step_stops_entity_before_solid_y_tile() {
+        let mut tiles = TileRegistry::default();
+        let floor = tiles
+            .register(TileDefinition::new(TileName::new("floor"), false))
+            .unwrap();
+        let wall = tiles
+            .register(TileDefinition::new(TileName::new("wall"), true))
+            .unwrap();
+        let mut map = Map::new(4, 6, floor);
+        map.set(IVec2::new(1, 3), wall);
+        let mut world = World::new(map, tiles);
+        let id = world.spawn(Vec2::new(1.5, 1.0), Vec2::ONE);
+        world.entities.get_mut(&id).unwrap().velocity.y = 4.0;
+
+        world.step(Duration::from_secs(1));
+
+        let entity = world.entity(id).unwrap();
+        assert_eq!(entity.position.y, 2.5);
+        assert_eq!(entity.velocity.y, 0.0);
+    }
+
+    #[test]
+    fn step_keeps_sliding_along_other_axis_after_collision() {
+        let mut tiles = TileRegistry::default();
+        let floor = tiles
+            .register(TileDefinition::new(TileName::new("floor"), false))
+            .unwrap();
+        let wall = tiles
+            .register(TileDefinition::new(TileName::new("wall"), true))
+            .unwrap();
+        let mut map = Map::new(6, 6, floor);
+        map.set(IVec2::new(3, 1), wall);
+        let mut world = World::new(map, tiles);
+        let id = world.spawn(Vec2::new(1.0, 1.5), Vec2::ONE);
+        world.entities.get_mut(&id).unwrap().velocity = Vec2::new(4.0, 1.0);
+
+        world.step(Duration::from_secs(1));
+
+        let entity = world.entity(id).unwrap();
+        assert_eq!(entity.position.x, 2.5);
+        assert_eq!(entity.position.y, 2.5);
+        assert_eq!(entity.velocity, Vec2::new(0.0, 1.0));
     }
 }
